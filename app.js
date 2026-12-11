@@ -13,14 +13,24 @@ $(document).ready(function() {
         });
         
         let qtd = parseInt($('#input-qtd').val()) || 1;
-        const taxaEntrega = parseFloat($('#select-entrega').val()) || 0;
+        if (qtd < 1) qtd = 1;
+        let taxaEntrega = parseFloat($('#select-entrega').val()) || 0;
         
         const subtotal = (precoLanche + somaAdicionais) * qtd;
         
         let desconto = 0;
-        let campoCupom = $('#input-cupom').val() || '';
-        if (campoCupom.toUpperCase().trim() === 'COXA10') {
+        const cupom = ($('#input-cupom').val() || '').toUpperCase().trim();
+        const $feedback = $('#feedback-cupom');
+        if (cupom === 'COXA10') {
             desconto = subtotal * 0.10;
+            $feedback.attr('class', 'form-text text-success fw-bold').text('Cupom COXA10 aplicado: 10% de desconto no subtotal.');
+        } else if (cupom === 'FRETEGRATIS') {
+            desconto = taxaEntrega;
+            $feedback.attr('class', 'form-text text-success fw-bold').text('Cupom FRETEGRATIS aplicado: taxa de entrega zerada.');
+        } else if (cupom !== '') {
+            $feedback.attr('class', 'form-text text-danger').text('Cupom inválido. Tente COXA10 ou FRETEGRATIS.');
+        } else {
+            $feedback.attr('class', 'form-text').text('Cupons: COXA10 (10% no subtotal) ou FRETEGRATIS (entrega grátis).');
         }
         
         const totalGeral = (subtotal + taxaEntrega) - desconto;
@@ -80,28 +90,47 @@ $(document).ready(function() {
         calcularTotal();
     }
 
+    // Finalizar: salva o pedido no LocalStorage (restaurado com F5)
     $('#btn-finalizar').on('click', function() {
         if ($('#select-lanche').val() === "0" || !$('#select-lanche').val()) {
-            alert('Selecione um lanche antes de finalizar a partida!');
+            alert('Selecione um lanche antes de finalizar o pedido!');
             return;
         }
-        alert('Golaço! Pedido salvo no navegador com sucesso!');
-        
+        salvarRascunho();
+        localStorage.setItem('pedido_finalizado', JSON.stringify({
+            total: $('#total-geral').text(),
+            data: new Date().toLocaleString('pt-BR')
+        }));
+        $('#status-rascunho').html('<i class="bi bi-cloud-check-fill"></i> Pedido salvo no navegador');
+        alert('Golaço! Pedido de ' + $('#total-geral').text() + ' salvo no navegador com sucesso!');
+    });
+
+    // Limpar: remove o rascunho e volta aos valores iniciais
+    $('#btn-limpar').on('click', function() {
         localStorage.removeItem('rascunho_pedido');
-        
-        if ($('#form-pedido').length) $('#form-pedido')[0].reset();
         $('#select-lanche').val("0");
         $('#input-qtd').val("1");
         $('#select-entrega').val("0.00");
         $('#input-cupom').val("");
         $('.check-adicional').prop('checked', false);
-        
         calcularTotal();
         window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Botões de incremento e decremento da quantidade
+    $('#btn-mais').on('click', function() {
+        const qtd = parseInt($('#input-qtd').val()) || 1;
+        $('#input-qtd').val(qtd + 1);
+        calcularTotal();
+    });
+    $('#btn-menos').on('click', function() {
+        const qtd = parseInt($('#input-qtd').val()) || 1;
+        $('#input-qtd').val(Math.max(1, qtd - 1));
+        calcularTotal();
     });
 
     $('#select-lanche, #select-entrega, .check-adicional').on('change', calcularTotal);
     $('#input-qtd, #input-cupom').on('input change', calcularTotal);
 
     carregarRascunho();
-});
+});

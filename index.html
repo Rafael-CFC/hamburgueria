@@ -56,8 +56,9 @@
                             <div class="mb-3">
                                 <label for="input-qtd" class="form-label fw-bold">Quantidade de Lanches:</label>
                                 <div class="input-group">
-                                    <span class="input-group-text bg-coxa text-white"><i class="bi bi-hash"></i></span>
-                                    <input type="number" class="form-control form-control-lg" id="input-qtd" min="1" value="1">
+                                    <button class="btn btn-outline-success" type="button" id="btn-menos" aria-label="Diminuir quantidade"><i class="bi bi-dash-lg"></i></button>
+                                    <input type="number" class="form-control form-control-lg text-center" id="input-qtd" min="1" value="1">
+                                    <button class="btn btn-outline-success" type="button" id="btn-mais" aria-label="Aumentar quantidade"><i class="bi bi-plus-lg"></i></button>
                                 </div>
                             </div>
                         </div>
@@ -91,6 +92,14 @@
                                 </div>
                                 <span class="badge bg-success">+ R$ 12,00</span>
                             </div>
+
+                            <div class="form-check form-switch mt-3 p-3 border rounded bg-light d-flex align-items-center justify-content-between">
+                                <div>
+                                    <input class="form-check-input check-adicional ms-0 me-2" type="checkbox" id="add-bebida" value="7.00">
+                                    <label class="form-check-label fw-bold" for="add-bebida">Refrigerante Lata 350ml</label>
+                                </div>
+                                <span class="badge bg-success">+ R$ 7,00</span>
+                            </div>
                         </div>
                     </div>
 
@@ -108,8 +117,9 @@
                             </div>
 
                             <div class="mb-0">
-                                <label for="input-cupom" class="form-label fw-bold">Cupom de Desconto (Tente: COXA10):</label>
+                                <label for="input-cupom" class="form-label fw-bold">Cupom de Desconto :</label>
                                 <input type="text" class="form-control text-uppercase" id="input-cupom" placeholder="Digite seu cupom">
+                                <div id="feedback-cupom" class="form-text">Cupons: COXA10 (10% no subtotal) ou FRETEGRATIS (entrega grátis).</div>
                             </div>
                         </div>
                     </div>
@@ -146,6 +156,9 @@
                         <div class="d-grid gap-2">
                             <button type="button" class="btn btn-coxa btn-lg fw-bold text-white" id="btn-finalizar">
                                 <i class="bi bi-check-circle-fill"></i> Finalizar Pedido
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="btn-limpar">
+                                <i class="bi bi-arrow-counterclockwise"></i> Limpar Pedido
                             </button>
                         </div>
                     </div>
